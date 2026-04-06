@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>День космонавтики — БАРЛАЙВ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap');
+
+    :root {
+      --red:     #d42b35;
+      --red-dim: rgba(212,43,53,.12);
+      --red-bd:  rgba(212,43,53,.28);
+      --text:    #edf1f8;
+      --muted:   rgba(237,241,248,.46);
+      --card:    rgba(255,255,255,.043);
+      --card-bd: rgba(255,255,255,.08);
+      --t:       .28s cubic-bezier(.25,.8,.25,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%; overflow: hidden;
+      font-family: 'Montserrat', sans-serif;
+      background: #080f1c;
+      color: var(--text);
+    }
+
+    /* ── starfield ── */
+    #cv {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+
+    /* ── blobs ── */
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(120px); pointer-events: none; z-index: 0;
+      animation: bIn 2.2s ease forwards;
+    }
+    .b1 { width:600px;height:600px; background:radial-gradient(circle,rgba(212,43,53,.16),transparent 65%); top:-200px;right:-160px; }
+    .b2 { width:480px;height:480px; background:radial-gradient(circle,rgba(25,70,150,.2),transparent 65%);  bottom:-140px;left:-80px; animation-delay:.4s; }
+    .b3 { width:300px;height:300px; background:radial-gradient(circle,rgba(212,43,53,.09),transparent 65%); top:42%;left:48%; animation-delay:.8s; }
+    @keyframes bIn { from{opacity:0} to{opacity:1} }
+
+    /* ── page shell ── */
+    .shell {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between;
+      padding: 20px 20px 16px;
+    }
+
+    /* ── brand strip ── */
+    .brand {
+      width: 100%; max-width: 680px;
+      display: flex; align-items: center; gap: 9px;
+      animation: up .6s ease both;
+    }
+    .brand-name {
+      font-size: .8rem; font-weight: 800;
+      letter-spacing: .28em; text-transform: uppercase;
+      color: var(--red);
+      text-shadow: 0 0 18px rgba(212,43,53,.4);
+    }
+    .brand-dot { width:3px;height:3px;border-radius:50%;background:var(--red);opacity:.5; }
+    .brand-line { flex:1; height:1px; background:linear-gradient(90deg,rgba(212,43,53,.3),transparent); }
+
+    /* ── hero ── */
+    .hero {
+      text-align: center;
+      animation: up .7s ease .08s both;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: .6rem; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--red); background: var(--red-dim);
+      border: 1px solid var(--red-bd);
+      border-radius: 100px; padding: 4px 13px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(1.55rem, 4.2vw, 2.6rem);
+      font-weight: 300; line-height: 1.1; color: #fff;
+      margin-bottom: 7px;
+    }
+    .hero h1 em { font-style: italic; color: var(--red); }
+    .hero-sub {
+      font-size: clamp(.72rem, 1.8vw, .82rem);
+      color: var(--muted); line-height: 1.55;
+    }
+    .hero-instr {
+      display: flex; align-items: center;
+      justify-content: center; gap: 8px; margin-top: 9px;
+    }
+    .instr-line { width:22px;height:1px;background:rgba(237,241,248,.14); }
+    .instr-txt {
+      font-size: .62rem; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── grid view ── */
+    #vGrid {
+      width: 100%; max-width: 480px;
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 12px;
+      animation: up .65s ease .16s both;
+    }
+
+    .sym {
+      aspect-ratio: 1/1;
+      background: var(--card);
+      border: 1px solid var(--card-bd);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(1.8rem,5.5vw,2.8rem);
+      cursor: pointer; position: relative; overflow: hidden;
+      backdrop-filter: blur(10px);
+      transition: background var(--t), border-color var(--t),
+                  transform var(--t), box-shadow var(--t);
+    }
+    .sym::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(circle at 50% 20%,rgba(212,43,53,.15),transparent 68%);
+      opacity:0; transition:opacity var(--t);
+    }
+    .sym:hover {
+      background: rgba(255,255,255,.07);
+      border-color: rgba(212,43,53,.38);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(212,43,53,.18);
+    }
+    .sym:hover::before { opacity:1; }
+    .sym:active { transform: scale(.96); }
+    .sym::after {
+      content:''; position:absolute; inset:-1px;
+      border-radius:inherit; border:1px solid var(--red);
+      opacity:0; transform:scale(1.05);
+      transition:opacity .22s,transform .22s;
+    }
+    .sym:hover::after { opacity:.35; transform:scale(1); }
+    .sym-emoji {
+      position: relative; z-index: 1;
+      transition: transform .38s cubic-bezier(.34,1.56,.64,1);
+    }
+    .sym:hover .sym-emoji { transform: scale(1.16) rotate(-6deg); }
+
+    /* ripple */
+    .rip {
+      position:absolute; border-radius:50%;
+      background:rgba(212,43,53,.25);
+      transform:scale(0); animation:rip .65s linear;
+      pointer-events:none;
+    }
+    @keyframes rip { to{transform:scale(5);opacity:0} }
+
+    /* ── wish view ── */
+    #vWish {
+      display: none; flex-direction: column;
+      align-items: center; width: 100%; max-width: 520px;
+    }
+    #vWish.on { display: flex; }
+
+    .back {
+      align-self: flex-start;
+      display: flex; align-items: center; gap: 7px;
+      background: none; border: 1px solid var(--card-bd);
+      color: var(--muted);
+      font-family: 'Montserrat', sans-serif;
+      font-size: .73rem; font-weight: 500; letter-spacing: .05em;
+      padding: 6px 15px 6px 10px; border-radius: 100px;
+      cursor: pointer; margin-bottom: 16px;
+      transition: color var(--t), border-color var(--t), background var(--t);
+      backdrop-filter: blur(8px);
+    }
+    .back:hover { color:var(--text); border-color:rgba(212,43,53,.4); background:rgba(212,43,53,.07); }
+    .back svg { width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+
+    .wcard {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid rgba(212,43,53,.22);
+      border-radius: 24px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      padding: 32px 36px 30px;
+      text-align: center; position: relative; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(212,43,53,.08) inset,
+                  0 20px 70px rgba(0,0,0,.55);
+      animation: wIn .5s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes wIn {
+      from{opacity:0;transform:scale(.94) translateY(16px)}
+      to  {opacity:1;transform:scale(1)   translateY(0)}
+    }
+    .wcard::before {
+      content:''; position:absolute; inset:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%,rgba(212,43,53,.1),transparent),
+        radial-gradient(ellipse 50% 30% at 50% 100%,rgba(25,55,110,.14),transparent);
+    }
+    .w-icon {
+      font-size: clamp(2.2rem,7vw,3.5rem);
+      display:inline-block; margin-bottom:14px;
+      position:relative; z-index:1;
+      animation:fl 4.5s ease-in-out infinite;
+    }
+    @keyframes fl {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    .w-div {
+      width:36px;height:2px;
+      background:linear-gradient(90deg,transparent,var(--red),transparent);
+      margin:0 auto 16px; position:relative; z-index:1;
+    }
+    .w-title {
+      font-family:'Montserrat',sans-serif;
+      font-size:clamp(1.25rem,3.8vw,1.85rem);
+      font-weight:300; color:#fff; line-height:1.2;
+      margin-bottom:12px; position:relative; z-index:1;
+    }
+    .w-body {
+      font-size:clamp(.78rem,2vw,.9rem);
+      color:var(--muted); line-height:1.7;
+      position:relative; z-index:1;
+    }
+    .w-tag {
+      display:inline-block; margin-top:18px;
+      font-size:.6rem; font-weight:600;
+      letter-spacing:.16em; text-transform:uppercase;
+      color:var(--red); background:var(--red-dim);
+      border:1px solid rgba(212,43,53,.22);
+      border-radius:100px; padding:4px 12px;
+      position:relative; z-index:1;
+    }
+
+    /* ── footer ── */
+    .foot {
+      text-align: center;
+      animation: up .7s ease .24s both;
+    }
+    .foot-text {
+      font-size: .67rem; color: var(--muted); line-height:1.6;
+    }
+    .foot-love {
+      display:block;
+      font-family:'Montserrat',sans-serif;
+      font-size:.9rem; font-weight:300;
+      color:rgba(237,241,248,.6); letter-spacing:.05em;
+      margin-top:2px;
+    }
+    .foot-love span { color:var(--red); }
+
+    @keyframes up {
+      from{opacity:0;transform:translateY(18px)}
+      to  {opacity:1;transform:translateY(0)}
+    }
+
+    /* ── responsive ── */
+    @media(max-width:420px){
+      #vGrid { max-width:340px; gap:10px; }
+      .wcard { padding:24px 20px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <canvas id="cv"></canvas>
+
+  <div class="shell">
+
+    <!-- brand -->
+    <div class="brand">
+      <span class="brand-name">БАРЛАЙВ</span>
+      <span class="brand-dot"></span>
+      <div class="brand-line"></div>
+    </div>
+
+    <!-- hero -->
+    <div class="hero">
+      <span class="hero-badge">12 апреля · День космонавтики</span>
+      <h1>С Днём <em>Космонавтики!</em></h1>
+      <p class="hero-sub">Команда БАРЛАЙВ поздравляет вас</p>
+      <div class="hero-instr">
+        <div class="instr-line"></div>
+        <span class="instr-txt">Выберите свой символ</span>
+        <div class="instr-line"></div>
+      </div>
+    </div>
+
+    <!-- grid -->
+    <div id="vGrid"></div>
+
+    <!-- wish -->
+    <div id="vWish">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Назад
+      </button>
+      <div class="wcard">
+        <div class="w-icon" id="wIcon"></div>
+        <div class="w-div"></div>
+        <h2 class="w-title" id="wTitle"></h2>
+        <p class="w-body"  id="wBody"></p>
+        <span class="w-tag">С любовью, БАРЛАЙВ 🚀</span>
+      </div>
+    </div>
+
+    <!-- footer -->
+    <div class="foot">
+      <p class="foot-text">Автоматизация для гостинично-ресторанной отрасли</p>
+      <span class="foot-love">С любовью, команда БАРЛАЙВ <span>💙</span></span>
+    </div>
+
+  </div>
+
+  <script>
+    /* ── DATA ── */
+    const W6 = [
+      { e:'🚀', t:'Точность как сила',
+        b:'Космос — это про точность. Желаем вам такого же уровня контроля в бизнесе: когда каждая цифра на своём месте, а рост — закономерен.' },
+      { e:'🪐', t:'Своя орбита',
+        b:'Пусть ваш бизнес движется по собственной орбите — не догоняя рынок, а задавая его траекторию.' },
+      { e:'🌟', t:'Уверенность и высота',
+        b:'Высота не требует суеты. Желаем вам уверенности в каждом решении и полной прозрачности во всех процессах.' },
+      { e:'⚙️', t:'Система как сила',
+        b:'Сильный бизнес — это не хаос, а система. Пусть ваши процессы работают точно, а отчётность становится точкой опоры, а не напряжения.' },
+      { e:'🌌', t:'Мы рядом',
+        b:'В космосе важна команда. Спасибо, что выбираете нас — мы рядом, чтобы ваш бизнес двигался без сбоев и лишних рисков.' },
+      { e:'☄️', t:'На вашей скорости',
+        b:'Желаем вам масштабных целей и ресурсов, чтобы достигать их спокойно, точно и в срок. Без перегрузок. На вашей скорости.' },
+    ];
+
+    /* ── BUILD GRID ── */
+    const vGrid = document.getElementById('vGrid');
+    const vWish = document.getElementById('vWish');
+
+    W6.forEach((w, i) => {
+      const d = document.createElement('div');
+      d.className = 'sym';
+      d.innerHTML = `<span class="sym-emoji">${w.e}</span>`;
+
+      d.addEventListener('click', e => {
+        /* ripple */
+        const rip  = document.createElement('span');
+        rip.className = 'rip';
+        const rc   = d.getBoundingClientRect();
+        const sz   = Math.max(rc.width, rc.height);
+        rip.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX-rc.left-sz/2}px;top:${e.clientY-rc.top-sz/2}px`;
+        d.appendChild(rip);
+        rip.addEventListener('animationend', () => rip.remove());
+        show(i);
+      });
+
+      vGrid.appendChild(d);
+    });
+
+    /* ── SHOW WISH ── */
+    function show(i) {
+      const w = W6[i];
+      document.getElementById('wIcon').textContent  = w.e;
+      document.getElementById('wTitle').textContent = w.t;
+      document.getElementById('wBody').textContent  = w.b;
+      vGrid.style.display = 'none';
+      vWish.classList.add('on');
+    }
+
+    function goBack() {
+      vWish.classList.remove('on');
+      vGrid.style.display = '';
+    }
+
+    /* ── STARFIELD + MILKY WAY ── */
+    (function () {
+      const cv  = document.getElementById('cv');
+      const ctx = cv.getContext('2d');
+      let W, H, stars, mw;
+      const rnd  = (a,b) => a + Math.random()*(b-a);
+      const rndI = (a,b) => Math.floor(rnd(a,b));
+
+      const pal = [
+        [210,230,255],[220,235,255],[200,220,255],
+        [255,245,220],[180,210,255],[255,225,205],
+      ];
+
+      /* ── milky way density at (x,y) ── */
+      function mwDensity(x,y,W,H) {
+        const ang=0.38, cos=Math.cos(ang), sin=Math.sin(ang);
+        const cx=W*.5, cy=H*.45;
+        const perp=Math.abs(-(x-cx)*sin+(y-cy)*cos);
+        const bw=Math.min(W,H)*.4;
+        return Math.max(0, 1-perp/bw);
+      }
+
+      /* ── build static milky-way offscreen ── */
+      function buildMW() {
+        mw=document.createElement('canvas');
+        mw.width=W; mw.height=H;
+        const mc=mw.getContext('2d');
+        const ang=0.38,cos=Math.cos(ang),sin=Math.sin(ang);
+        const cx=W*.5, cy=H*.45;
+        const bl=Math.sqrt(W*W+H*H);
+
+        // glow ellipses along band
+        for(let i=0;i<8;i++){
+          const t=(i/7)-.5;
+          const ex=cx+cos*t*bl*.85, ey=cy+sin*t*bl*.85;
+          const rW=bl*rnd(.17,.27), rH=rW*rnd(.08,.15);
+          mc.save(); mc.translate(ex,ey); mc.rotate(ang);
+          const g=mc.createRadialGradient(0,0,0,0,0,rW);
+          const op=rnd(.016,.036);
+          g.addColorStop(0,`rgba(200,220,255,${op})`);
+          g.addColorStop(.45,`rgba(180,205,255,${op*.5})`);
+          g.addColorStop(1,'rgba(150,180,255,0)');
+          mc.scale(1,rH/rW); mc.fillStyle=g;
+          mc.beginPath(); mc.arc(0,0,rW,0,Math.PI*2); mc.fill();
+          mc.restore();
+        }
+
+        // dust wisps
+        for(let i=0;i<22;i++){
+          const t=rnd(-.5,.5), off=rnd(-.13,.13);
+          const ex=cx+cos*t*bl-sin*off*bl;
+          const ey=cy+sin*t*bl+cos*off*bl;
+          const rr=rnd(W*.025,W*.1);
+          const g=mc.createRadialGradient(ex,ey,0,ex,ey,rr);
+          const op=rnd(.005,.02);
+          const col=Math.random()>.65?'255,230,200':'190,215,255';
+          g.addColorStop(0,`rgba(${col},${op})`);
+          g.addColorStop(1,`rgba(${col},0)`);
+          mc.fillStyle=g; mc.beginPath(); mc.arc(ex,ey,rr,0,Math.PI*2); mc.fill();
+        }
+
+        // micro dust
+        const dc=Math.round(W*H/200);
+        for(let i=0;i<dc;i++){
+          const x=Math.random()*W, y=Math.random()*H;
+          const d=mwDensity(x,y,W,H);
+          if(!d||Math.random()>d*.9) continue;
+          const a=rnd(.03,.2)*d, r=rnd(.12,.65);
+          const [rv,gv,bv]=pal[rndI(0,pal.length)];
+          mc.beginPath(); mc.arc(x,y,r,0,Math.PI*2);
+          mc.fillStyle=`rgba(${rv},${gv},${bv},${a})`; mc.fill();
+        }
+      }
+
+      function init() {
+        W=cv.width=window.innerWidth;
+        H=cv.height=window.innerHeight;
+        const tot=Math.round(W*H/1700);
+        stars=[];
+        for(let i=0;i<tot;i++){
+          const x=Math.random()*W, y=Math.random()*H;
+          const d=mwDensity(x,y,W,H);
+          const [rv,gv,bv]=pal[rndI(0,pal.length)];
+          stars.push({x,y,rv,gv,bv,
+            r:rnd(.2,1.05)*(1+d*.55),
+            a:rnd(.12,d>.3?.92:.68),
+            s:rnd(.003,.015),
+            p:Math.random()*Math.PI*2,
+            bright:Math.random()<.018,
+          });
+        }
+        buildMW();
+      }
+
+      function drawGlow(x,y,r,rv,gv,bv,a){
+        const g=ctx.createRadialGradient(x,y,0,x,y,r*3.5);
+        g.addColorStop(0,`rgba(${rv},${gv},${bv},${a*.42})`);
+        g.addColorStop(1,`rgba(${rv},${gv},${bv},0)`);
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*3.5,0,Math.PI*2); ctx.fill();
+      }
+
+      function draw(t){
+        ctx.clearRect(0,0,W,H);
+        const now=t/1000;
+        if(mw) ctx.drawImage(mw,0,0);
+        stars.forEach(s=>{
+          const a=s.a*(.42+.58*Math.sin(now*s.s*60+s.p));
+          if(s.bright) drawGlow(s.x,s.y,s.r,s.rv,s.gv,s.bv,a);
+          ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+          ctx.fillStyle=`rgba(${s.rv},${s.gv},${s.bv},${a})`; ctx.fill();
+          if(s.bright&&a>.55){
+            const len=s.r*5;
+            ctx.save();
+            ctx.strokeStyle=`rgba(${s.rv},${s.gv},${s.bv},${a*.2})`;
+            ctx.lineWidth=.5;
+            ctx.beginPath();
+            ctx.moveTo(s.x-len,s.y); ctx.lineTo(s.x+len,s.y);
+            ctx.moveTo(s.x,s.y-len); ctx.lineTo(s.x,s.y+len);
+            ctx.stroke(); ctx.restore();
+          }
+        });
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', init);
+      init();
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
